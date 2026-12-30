@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="طِراز" />
-  <title>طِراز — سبح</title>
+  <title>طِراز — كرة قدم</title>
   <style>
     :root {
       --bg: #f5f5f7;
       --card: #ffffff;
       --ink: #111111;
       --muted: #666666;
-      --accent: #1c1c1e;
+      --accent: #111827;
       --border: #e5e5ea;
       --tag-bg: #f0f0f3;
     }
@@ -54,6 +54,9 @@
     }
     .controls {
       margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     input {
       width: 100%;
@@ -64,6 +67,29 @@
       color: var(--ink);
       font-size: 14px;
       outline: none;
+    }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
     .grid {
       padding: 14px;
@@ -80,10 +106,9 @@
       flex-direction: column;
     }
     .visual {
-      height: 172px;
+      height: 176px;
       background: #ececef;
       border-bottom: 1px solid var(--border);
-      position: relative;
       overflow: hidden;
     }
     .visual img {
@@ -91,18 +116,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-    .visual.missing::after {
-      content: "ارفع صورة المنتج في assets/";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
     }
     .body {
       padding: 12px;
@@ -174,10 +187,11 @@
   <header>
     <div class="brand-row">
       <div class="brand">طِراز</div>
-      <div class="sub">سبح فقط</div>
+      <div class="sub">متجر كرة القدم</div>
     </div>
     <div class="controls">
-      <input id="search" type="search" placeholder="ابحث في السبح..." />
+      <input id="search" type="search" placeholder="ابحث عن طقم، كرة، حذاء، أو قفازات..." />
+      <div class="cats" id="cats"></div>
     </div>
   </header>
 
@@ -185,15 +199,21 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const CATEGORIES = ["الكل", "أطقم", "كرات", "أحذية", "معدات"];
+
     const ITEMS = [
-      { id: 1, name: "سبحة رخام كحلي مشجّر", price: "175 ر.س", desc: "تموجات كحلي وأبيض وأسود بشاهد متناسق", img: "./assets/navy-marble.jpg" },
-      { id: 2, name: "سبحة كهرمان أحمر بشرابة فضية", price: "220 ر.س", desc: "لون عنابي شفاف مع مشغولات وشرابة فضة", img: "./assets/amber.jpg" },
-      { id: 3, name: "سبحة كحلي داكن 33 حبة", price: "160 ر.س", desc: "ملمس صقيل وحجم مريح لليد", img: "./assets/navy-dark.jpg" },
-      { id: 4, name: "سبحة عقيق أسود 45 حبة", price: "145 ر.س", desc: "حبات داكنة متراصة مع كركوشة متينة", img: "./assets/onyx.jpg" },
-      { id: 5, name: "سبحة يسر طبيعي", price: "195 ر.س", desc: "صياغة يدوية بنمط كلاسيكي هادئ", img: "./assets/yusr.jpg" },
-      { id: 6, name: "سبحة فيروز أزرق", price: "210 ر.س", desc: "حبات فيروزية مع توازن مثالي في الوزن", img: "./assets/turquoise.jpg" }
+      { id: 1, name: "طقم مباراة أساسي", cat: "أطقم", price: "290 ر.س", desc: "خامة خفيفة قابلة للتهوية للمباريات", img: "./assets/kit-home.jpg" },
+      { id: 2, name: "طقم تدريب احترافي", cat: "أطقم", price: "240 ر.س", desc: "قصة رياضية مريحة للتمارين اليومية", img: "./assets/kit-training.jpg" },
+      { id: 3, name: "كرة قدم مباريات مقاس 5", cat: "كرات", price: "185 ر.س", desc: "ثبات عالٍ في المسار وملمس متوازن", img: "./assets/ball-match.jpg" },
+      { id: 4, name: "كرة تدريب عشب صناعي", cat: "كرات", price: "120 ر.س", desc: "مقاومة ممتازة للاحتكاك المستمر", img: "./assets/ball-turf.jpg" },
+      { id: 5, name: "حذاء مسامير عشب طبيعي", cat: "أحذية", price: "420 ر.س", desc: "ثبات سريع وتحكم دقيق بالكرة", img: "./assets/boots-fg.jpg" },
+      { id: 6, name: "حذاء صالات / ترتان", cat: "أحذية", price: "260 ر.س", desc: "نعل مطاطي مانع للانزلاق", img: "./assets/boots-tf.jpg" },
+      { id: 7, name: "قفازات حارس مرمى", cat: "معدات", price: "210 ر.س", desc: "قبضة قوية وحماية للأصابع", img: "./assets/gloves-gk.jpg" },
+      { id: 8, name: "شنطة معدات وملعب", cat: "معدات", price: "165 ر.س", desc: "قسم منفصل للحذاء والكرة", img: "./assets/bag-team.jpg" }
     ];
 
+    let activeCat = "الكل";
+    const catsEl = document.getElementById("cats");
     const gridEl = document.getElementById("grid");
     const searchEl = document.getElementById("search");
     const toastEl = document.getElementById("toast");
@@ -205,17 +225,34 @@
       window.__t = setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
+    function renderCats() {
+      catsEl.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catsEl.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeCat = btn.dataset.cat;
+          renderCats();
+          renderGrid();
+        };
+      });
+    }
+
     function renderGrid() {
       const q = searchEl.value.trim().toLowerCase();
-      const list = ITEMS.filter(it => !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
+      const list = ITEMS.filter(it => {
+        const matchCat = activeCat === "الكل" || it.cat === activeCat;
+        const matchQ = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
       gridEl.innerHTML = list.map(it => `
         <article class="card">
-          <div class="visual" id="box-${it.id}">
+          <div class="visual">
             <img src="${it.img}" alt="${it.name}" loading="lazy"
-                 onerror="this.remove(); document.getElementById('box-${it.id}').classList.add('missing');" />
+                 onerror="this.closest('.card').remove();" />
           </div>
           <div class="body">
-            <span class="tag">سبحة</span>
+            <span class="tag">${it.cat}</span>
             <div class="name">${it.name}</div>
             <div class="desc">${it.desc}</div>
             <div class="price-row">
@@ -224,10 +261,11 @@
             </div>
           </div>
         </article>
-      `).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">لا توجد سبح مطابقة.</p>`;
+      `).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">ارفع صور المنتجات في مجلد assets/ لتظهر هنا.</p>`;
     }
 
     searchEl.addEventListener("input", renderGrid);
+    renderCats();
     renderGrid();
   </script>
 </body>
