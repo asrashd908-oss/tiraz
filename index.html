@@ -122,4 +122,235 @@
       width: 100%;
       height: 100%;
       display: flex;
-      flex
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    }
+    .fallback-cover span {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .fallback-cover strong {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: var(--tag-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .price-row {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .price {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="brand">طِراز</div>
+      <div class="sub">ألعاب بلايستيشن</div>
+    </div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="ابحث عن لعبة PS5 أو PS4..." />
+      <div class="cats" id="cats"></div>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATEGORIES = ["الكل", "PS5", "PS4", "رياضة", "أكشن"];
+
+    const ITEMS = [
+      {
+        id: 1,
+        name: "EA Sports FC (نسخة الأقراص)",
+        cat: "رياضة",
+        price: "260 ر.س",
+        desc: "طور الأندية والمباريات الجماعية على PS5",
+        img: "https://upload.wikimedia.org/wikipedia/en/6/6b/EA_Sports_FC_24_cover.jpg"
+      },
+      {
+        id: 2,
+        name: "God of War Ragnarök",
+        cat: "أكشن",
+        price: "210 ر.س",
+        desc: "مغامرة ملحمية وقصة متكاملة",
+        img: "https://upload.wikimedia.org/wikipedia/en/e/ee/God_of_War_Ragnar%C3%B6k_cover.jpg"
+      },
+      {
+        id: 3,
+        name: "Marvel's Spider-Man 2",
+        cat: "PS5",
+        price: "230 ر.س",
+        desc: "تنقل سريع وقتال مفتوح في المدينة",
+        img: "https://upload.wikimedia.org/wikipedia/en/0/0a/Spider-Man_2_2023_cover.jpg"
+      },
+      {
+        id: 4,
+        name: "Gran Turismo 7",
+        cat: "رياضة",
+        price: "195 ر.س",
+        desc: "سباقات سيارات واقعية وتحكم دقيق",
+        img: "https://upload.wikimedia.org/wikipedia/en/3/34/Gran_Turismo_7_cover_art.jpg"
+      },
+      {
+        id: 5,
+        name: "Ghost of Tsushima Director's Cut",
+        cat: "أكشن",
+        price: "185 ر.س",
+        desc: "عالم مفتوح ومبارزات كلاسيكية",
+        img: "https://upload.wikimedia.org/wikipedia/en/b/b6/Ghost_of_Tsushima.jpg"
+      },
+      {
+        id: 6,
+        name: "The Last of Us Part I",
+        cat: "PS4",
+        price: "175 ر.س",
+        desc: "تجربة بقاء وسرد سينمائي",
+        img: "https://upload.wikimedia.org/wikipedia/en/4/46/Video_Game_Cover_-_The_Last_of_Us.jpg"
+      }
+    ];
+
+    let activeCat = "الكل";
+    const catsEl = document.getElementById("cats");
+    const gridEl = document.getElementById("grid");
+    const searchEl = document.getElementById("search");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function fallbackCover(imgEl, cat, name) {
+      const box = document.createElement("div");
+      box.className = "fallback-cover";
+      const badge = document.createElement("span");
+      badge.textContent = cat;
+      const title = document.createElement("strong");
+      title.textContent = name;
+      box.append(badge, title);
+      imgEl.replaceWith(box);
+    }
+
+    function renderCats() {
+      catsEl.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catsEl.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeCat = btn.dataset.cat;
+          renderCats();
+          renderGrid();
+        };
+      });
+    }
+
+    function renderGrid() {
+      const q = searchEl.value.trim().toLowerCase();
+      const list = ITEMS.filter(it => {
+        const matchCat = activeCat === "الكل" || it.cat === activeCat;
+        const matchQ = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      gridEl.innerHTML = list.map(it => {
+        const safeName = encodeURIComponent(it.name);
+        const safeCat = encodeURIComponent(it.cat);
+        return `
+          <article class="card">
+            <div class="visual">
+              <img src="${it.img}" alt="${it.name}" loading="lazy" referrerpolicy="no-referrer"
+                   onerror="fallbackCover(this, decodeURIComponent('${safeCat}'), decodeURIComponent('${safeName}'))" />
+            </div>
+            <div class="body">
+              <span class="tag">${it.cat}</span>
+              <div class="name">${it.name}</div>
+              <div class="desc">${it.desc}</div>
+              <div class="price-row">
+                <span class="price">${it.price}</span>
+                <button class="btn" data-select="${safeName}">اختيار</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">لا توجد ألعاب مطابقة.</p>`;
+
+      gridEl.querySelectorAll("[data-select]").forEach(btn => {
+        btn.onclick = () => showToast("تم تحديد: " + decodeURIComponent(btn.dataset.select));
+      });
+    }
+
+    searchEl.addEventListener("input", renderGrid);
+    renderCats();
+    renderGrid();
+  </script>
+</body>
+</html>
