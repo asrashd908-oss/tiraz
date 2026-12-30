@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="طِراز" />
-  <title>طِراز — ساعات وسبح وخواتم</title>
+  <title>طِراز — سبح</title>
   <style>
     :root {
       --bg: #f5f5f7;
@@ -106,7 +106,7 @@
       flex-direction: column;
     }
     .visual {
-      height: 148px;
+      height: 152px;
       background: #fafafa;
       display: flex;
       align-items: center;
@@ -184,10 +184,10 @@
   <header>
     <div class="brand-row">
       <div class="brand">طِراز</div>
-      <div class="sub">ساعات عادية · سبح · خواتم</div>
+      <div class="sub">سبح فقط</div>
     </div>
     <div class="controls">
-      <input id="search" type="search" placeholder="ابحث عن ساعة ستيل، سبحة، أو خاتم..." />
+      <input id="search" type="search" placeholder="ابحث في السبح..." />
       <div class="cats" id="cats"></div>
     </div>
   </header>
@@ -196,56 +196,38 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CATEGORIES = ["الكل", "ساعات", "سبح", "خواتم"];
+    const CATEGORIES = ["الكل"];
 
-    function watchSvg(metal = "#cfd4dc", dial = "#ffffff", accent = "#1c1c1e") {
+    function tasbihSvg(c1, c2, tasselColor = "#cbd5e1", silver = false) {
+      const uid = Math.random().toString(36).slice(2, 7);
       return `
-        <svg viewBox="0 0 120 140" width="112" height="130" aria-hidden="true">
-          <rect x="44" y="4" width="32" height="32" rx="5" fill="${metal}" stroke="#7a808a" stroke-width="2"/>
-          <line x1="52" y1="4" x2="52" y2="36" stroke="#8f959f" stroke-width="1.5"/>
-          <line x1="60" y1="4" x2="60" y2="36" stroke="#8f959f" stroke-width="1.5"/>
-          <line x1="68" y1="4" x2="68" y2="36" stroke="#8f959f" stroke-width="1.5"/>
-          <rect x="44" y="104" width="32" height="32" rx="5" fill="${metal}" stroke="#7a808a" stroke-width="2"/>
-          <line x1="52" y1="104" x2="52" y2="136" stroke="#8f959f" stroke-width="1.5"/>
-          <line x1="60" y1="104" x2="60" y2="136" stroke="#8f959f" stroke-width="1.5"/>
-          <line x1="68" y1="104" x2="68" y2="136" stroke="#8f959f" stroke-width="1.5"/>
-          <circle cx="60" cy="70" r="35" fill="${metal}" stroke="#6d737d" stroke-width="2.5"/>
-          <circle cx="60" cy="70" r="28" fill="${dial}" stroke="#9aa0a8" stroke-width="1.5"/>
-          <line x1="60" y1="70" x2="60" y2="50" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
-          <line x1="60" y1="70" x2="75" y2="70" stroke="${accent}" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="60" cy="70" r="3.5" fill="${accent}"/>
-          <rect x="95" y="65" width="6" height="10" rx="2" fill="${metal}" stroke="#6d737d" stroke-width="1.5"/>
-        </svg>`;
-    }
-
-    function tasbihSvg(bead = "#9e4722", tassel = "#3a241b") {
-      return `
-        <svg viewBox="0 0 140 130" width="128" height="118" aria-hidden="true">
-          <path d="M 70 18 C 34 18, 22 46, 26 70 C 30 92, 50 98, 70 98 C 90 98, 110 92, 114 70 C 118 46, 106 18, 70 18 Z"
-                fill="none" stroke="${bead}" stroke-width="9" stroke-dasharray="1 11.5" stroke-linecap="round"/>
-          <ellipse cx="70" cy="98" rx="9" ry="6" fill="${tassel}"/>
-          <rect x="65" y="102" width="10" height="10" rx="2" fill="${bead}"/>
-          <line x1="66" y1="112" x2="63" y2="127" stroke="${tassel}" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="70" y1="112" x2="70" y2="128" stroke="${tassel}" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="74" y1="112" x2="77" y2="127" stroke="${tassel}" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>`;
-    }
-
-    function ringSvg(metal = "#c7ccd4", stone = "#1f242d") {
-      return `
-        <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
-          <circle cx="60" cy="70" r="30" fill="none" stroke="${metal}" stroke-width="10"/>
-          <rect x="44" y="31" width="32" height="18" rx="6" fill="${stone}" stroke="${metal}" stroke-width="3"/>
+        <svg viewBox="0 0 150 135" width="136" height="122" aria-hidden="true">
+          <defs>
+            <radialGradient id="g_${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="65%" stop-color="${c2}"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </radialGradient>
+          </defs>
+          <path d="M 75 20 C 36 20, 22 48, 28 74 C 33 96, 54 102, 75 102 C 96 102, 117 96, 122 74 C 128 48, 114 20, 75 20 Z"
+                fill="none" stroke="url(#g_${uid})" stroke-width="11" stroke-dasharray="1.2 12.2" stroke-linecap="round"/>
+          <rect x="69" y="88" width="12" height="20" rx="4" fill="${c2}"/>
+          ${silver
+            ? `<path d="M 75 108 L 63 128 L 70 132 L 75 117 L 80 132 L 87 128 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>`
+            : `<line x1="71" y1="108" x2="67" y2="129" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>
+               <line x1="75" y1="108" x2="75" y2="131" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>
+               <line x1="79" y1="108" x2="83" y2="129" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>`
+          }
         </svg>`;
     }
 
     const ITEMS = [
-      { id: 1, name: "ساعة ستيل فضي كلاسيك", cat: "ساعات", price: "240 ر.س", desc: "سوار ستانلس ستيل عادي وميناء أبيض ناعم", svg: watchSvg("#d0d5dd", "#ffffff", "#111827") },
-      { id: 2, name: "ساعة معدنية رمادي داكن", cat: "ساعات", price: "275 ر.س", desc: "سوار معدن مصقول بدون جلد للاستخدام اليومي", svg: watchSvg("#525866", "#f4f6f8", "#0f172a") },
-      { id: 3, name: "سبحة كهرمان 33 حبة", cat: "سبح", price: "160 ر.س", desc: "حبات متراصة مع كركوشة تقليدية", svg: tasbihSvg("#b45309", "#451a03") },
-      { id: 4, name: "سبحة عقيق أسود 45 حبة", cat: "سبح", price: "145 ر.س", desc: "ملمس ناعم وشرابة متينة", svg: tasbihSvg("#27272a", "#52525b") },
-      { id: 5, name: "خاتم فضة عقيق يماني", cat: "خواتم", price: "190 ر.س", desc: "صياغة فضة 925 بفص طبيعي", svg: ringSvg("#cbd5e1", "#7f1d1d") },
-      { id: 6, name: "خاتم ستيل أسود مطفي", cat: "خواتم", price: "110 ر.س", desc: "تصميم بسيط مقاوم للخدش", svg: ringSvg("#334155", "#0f172a") }
+      { id: 1, name: "سبحة رخام كحلي مشجّر", price: "175 ر.س", desc: "تموجات كحلي وأبيض وأسود بشاهد متناسق", svg: tasbihSvg("#6b8ec9", "#172554", "#1e293b", false) },
+      { id: 2, name: "سبحة كهرمان أحمر بشرابة فضية", price: "220 ر.س", desc: "لون عنابي شفاف مع مشغولات وشرابة فضة", svg: tasbihSvg("#fb923c", "#b91c1c", "#cbd5e1", true) },
+      { id: 3, name: "سبحة كحلي داكن 33 حبة", price: "160 ر.س", desc: "ملمس صقيل وحجم مريح لليد", svg: tasbihSvg("#3b82f6", "#1e3a8a", "#0f172a", false) },
+      { id: 4, name: "سبحة عقيق أسود 45 حبة", price: "145 ر.س", desc: "حبات داكنة متراصة مع كركوشة متينة", svg: tasbihSvg("#52525b", "#18181b", "#3f3f46", false) },
+      { id: 5, name: "سبحة يسر طبيعي", price: "195 ر.س", desc: "صياغة يدوية بنمط كلاسيكي هادئ", svg: tasbihSvg("#71717a", "#09090b", "#27272a", false) },
+      { id: 6, name: "سبحة فيروز أزرق", price: "210 ر.س", desc: "حبات فيروزية مع توازن مثالي في الوزن", svg: tasbihSvg("#5eead4", "#0f766e", "#cbd5e1", true) }
     ];
 
     let activeCat = "الكل";
@@ -277,15 +259,14 @@
     function renderGrid() {
       const q = searchEl.value.trim().toLowerCase();
       const list = ITEMS.filter(it => {
-        const matchCat = activeCat === "الكل" || it.cat === activeCat;
         const matchQ = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
-        return matchCat && matchQ;
+        return matchQ;
       });
       gridEl.innerHTML = list.map(it => `
         <article class="card">
           <div class="visual">${it.svg}</div>
           <div class="body">
-            <span class="tag">${it.cat}</span>
+            <span class="tag">سبحة</span>
             <div class="name">${it.name}</div>
             <div class="desc">${it.desc}</div>
             <div class="price-row">
@@ -294,7 +275,7 @@
             </div>
           </div>
         </article>
-      `).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">لا توجد نتائج مطابقة.</p>`;
+      `).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">لا توجد سبح مطابقة.</p>`;
     }
 
     searchEl.addEventListener("input", renderGrid);
