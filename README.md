@@ -53,10 +53,10 @@
 
   <script>
     const products = [
-      { id:1, name:'قميص كتان كلاسيكي', cat:'قمصان', price70, isNew:true, img:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600', desc:'قميص كتان طبيعي مريح للاستخدام اليومي والمناسبات.', sizes:['S','M','L','XL'] },
-      { id:2, name:'جاكيت دنيم أزرق', cat:'جاكيتات', price33, isNew:true, img:'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600', desc:'جاكيت جينز بقصة عصرية وخياطة متينة.', sizes:['M','L','XL'] },
-      { id:3, name:'بنطال تشينو بيج', cat:'بناطيل', price:50, isNew:false, img:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600', desc:'بنطال قماشي مرن سهل التنسيق.', sizes:['30','32','34','36'] },
-      { id:4, name:'تيشيرت قطني أسود', cat:'تيشيرتات', price:90, isNew:false, img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600', desc:'قطن ناعم ثابت اللون بقصة مريحة.', sizes:['S','M','L','XL'] }
+      { id:1, name:'قميص كتان كلاسيكي', cat:'قمصان', price:33, isNew:true, img:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600', desc:'قميص كتان طبيعي مريح للاستخدام اليومي والمناسبات.', sizes:['S','M','L','XL'] },
+      { id:2, name:'جاكيت دنيم أزرق', cat:'جاكيتات', price:40, isNew:true, img:'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600', desc:'جاكيت جينز بقصة عصرية وخياطة متينة.', sizes:['M','L','XL'] },
+      { id:3, name:'بنطال تشينو بيج', cat:'بناطيل', price:70, isNew:false, img:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600', desc:'بنطال قماشي مرن سهل التنسيق.', sizes:['30','32','34','36'] },
+      { id:4, name:'تيشيرت قطني أسود', cat:'تيشيرتات', price:55, isNew:false, img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600', desc:'قطن ناعم ثابت اللون بقصة مريحة.', sizes:['S','M','L','XL'] }
     ];
     const cats = ['الكل','قمصان','جاكيتات','بناطيل','تيشيرتات'];
     let tab = 'catalog', activeCat = 'الكل', query = '', favs = JSON.parse(localStorage.getItem('tiraz_favs') || '[]');
