@@ -54,9 +54,6 @@
     }
     .controls {
       margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
     input {
       width: 100%;
@@ -67,29 +64,6 @@
       color: var(--ink);
       font-size: 14px;
       outline: none;
-    }
-    .cats {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .cats::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .cat-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
     }
     .grid {
       padding: 14px;
@@ -106,13 +80,29 @@
       flex-direction: column;
     }
     .visual {
-      height: 152px;
-      background: #fafafa;
+      height: 172px;
+      background: #ececef;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .visual.missing::after {
+      content: "ارفع صورة المنتج في assets/";
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
     .body {
       padding: 12px;
@@ -188,7 +178,6 @@
     </div>
     <div class="controls">
       <input id="search" type="search" placeholder="ابحث في السبح..." />
-      <div class="cats" id="cats"></div>
     </div>
   </header>
 
@@ -196,42 +185,15 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CATEGORIES = ["الكل"];
-
-    function tasbihSvg(c1, c2, tasselColor = "#cbd5e1", silver = false) {
-      const uid = Math.random().toString(36).slice(2, 7);
-      return `
-        <svg viewBox="0 0 150 135" width="136" height="122" aria-hidden="true">
-          <defs>
-            <radialGradient id="g_${uid}" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="${c1}"/>
-              <stop offset="65%" stop-color="${c2}"/>
-              <stop offset="100%" stop-color="#090d16"/>
-            </radialGradient>
-          </defs>
-          <path d="M 75 20 C 36 20, 22 48, 28 74 C 33 96, 54 102, 75 102 C 96 102, 117 96, 122 74 C 128 48, 114 20, 75 20 Z"
-                fill="none" stroke="url(#g_${uid})" stroke-width="11" stroke-dasharray="1.2 12.2" stroke-linecap="round"/>
-          <rect x="69" y="88" width="12" height="20" rx="4" fill="${c2}"/>
-          ${silver
-            ? `<path d="M 75 108 L 63 128 L 70 132 L 75 117 L 80 132 L 87 128 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>`
-            : `<line x1="71" y1="108" x2="67" y2="129" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>
-               <line x1="75" y1="108" x2="75" y2="131" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>
-               <line x1="79" y1="108" x2="83" y2="129" stroke="${tasselColor}" stroke-width="2.2" stroke-linecap="round"/>`
-          }
-        </svg>`;
-    }
-
     const ITEMS = [
-      { id: 1, name: "سبحة رخام كحلي مشجّر", price: "175 ر.س", desc: "تموجات كحلي وأبيض وأسود بشاهد متناسق", svg: tasbihSvg("#6b8ec9", "#172554", "#1e293b", false) },
-      { id: 2, name: "سبحة كهرمان أحمر بشرابة فضية", price: "220 ر.س", desc: "لون عنابي شفاف مع مشغولات وشرابة فضة", svg: tasbihSvg("#fb923c", "#b91c1c", "#cbd5e1", true) },
-      { id: 3, name: "سبحة كحلي داكن 33 حبة", price: "160 ر.س", desc: "ملمس صقيل وحجم مريح لليد", svg: tasbihSvg("#3b82f6", "#1e3a8a", "#0f172a", false) },
-      { id: 4, name: "سبحة عقيق أسود 45 حبة", price: "145 ر.س", desc: "حبات داكنة متراصة مع كركوشة متينة", svg: tasbihSvg("#52525b", "#18181b", "#3f3f46", false) },
-      { id: 5, name: "سبحة يسر طبيعي", price: "195 ر.س", desc: "صياغة يدوية بنمط كلاسيكي هادئ", svg: tasbihSvg("#71717a", "#09090b", "#27272a", false) },
-      { id: 6, name: "سبحة فيروز أزرق", price: "210 ر.س", desc: "حبات فيروزية مع توازن مثالي في الوزن", svg: tasbihSvg("#5eead4", "#0f766e", "#cbd5e1", true) }
+      { id: 1, name: "سبحة رخام كحلي مشجّر", price: "175 ر.س", desc: "تموجات كحلي وأبيض وأسود بشاهد متناسق", img: "./assets/navy-marble.jpg" },
+      { id: 2, name: "سبحة كهرمان أحمر بشرابة فضية", price: "220 ر.س", desc: "لون عنابي شفاف مع مشغولات وشرابة فضة", img: "./assets/amber.jpg" },
+      { id: 3, name: "سبحة كحلي داكن 33 حبة", price: "160 ر.س", desc: "ملمس صقيل وحجم مريح لليد", img: "./assets/navy-dark.jpg" },
+      { id: 4, name: "سبحة عقيق أسود 45 حبة", price: "145 ر.س", desc: "حبات داكنة متراصة مع كركوشة متينة", img: "./assets/onyx.jpg" },
+      { id: 5, name: "سبحة يسر طبيعي", price: "195 ر.س", desc: "صياغة يدوية بنمط كلاسيكي هادئ", img: "./assets/yusr.jpg" },
+      { id: 6, name: "سبحة فيروز أزرق", price: "210 ر.س", desc: "حبات فيروزية مع توازن مثالي في الوزن", img: "./assets/turquoise.jpg" }
     ];
 
-    let activeCat = "الكل";
-    const catsEl = document.getElementById("cats");
     const gridEl = document.getElementById("grid");
     const searchEl = document.getElementById("search");
     const toastEl = document.getElementById("toast");
@@ -243,28 +205,15 @@
       window.__t = setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    function renderCats() {
-      catsEl.innerHTML = CATEGORIES.map(c =>
-        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
-      ).join("");
-      catsEl.querySelectorAll(".cat-btn").forEach(btn => {
-        btn.onclick = () => {
-          activeCat = btn.dataset.cat;
-          renderCats();
-          renderGrid();
-        };
-      });
-    }
-
     function renderGrid() {
       const q = searchEl.value.trim().toLowerCase();
-      const list = ITEMS.filter(it => {
-        const matchQ = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
-        return matchQ;
-      });
+      const list = ITEMS.filter(it => !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
       gridEl.innerHTML = list.map(it => `
         <article class="card">
-          <div class="visual">${it.svg}</div>
+          <div class="visual" id="box-${it.id}">
+            <img src="${it.img}" alt="${it.name}" loading="lazy"
+                 onerror="this.remove(); document.getElementById('box-${it.id}').classList.add('missing');" />
+          </div>
           <div class="body">
             <span class="tag">سبحة</span>
             <div class="name">${it.name}</div>
@@ -279,7 +228,6 @@
     }
 
     searchEl.addEventListener("input", renderGrid);
-    renderCats();
     renderGrid();
   </script>
 </body>
