@@ -6,16 +6,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="طِراز" />
-  <title>طِراز — كرة قدم</title>
+  <title>طِراز — ألعاب بلايستيشن</title>
   <style>
     :root {
       --bg: #f5f5f7;
       --card: #ffffff;
       --ink: #111111;
       --muted: #666666;
-      --accent: #111827;
+      --accent: #0f172a;
       --border: #e5e5ea;
-      --tag-bg: #f0f0f3;
+      --tag-bg: #eef2ff;
     }
     * {
       box-sizing: border-box;
@@ -106,10 +106,11 @@
       flex-direction: column;
     }
     .visual {
-      height: 176px;
-      background: #ececef;
+      height: 190px;
+      background: #0f172a;
       border-bottom: 1px solid var(--border);
       overflow: hidden;
+      position: relative;
     }
     .visual img {
       width: 100%;
@@ -117,156 +118,8 @@
       object-fit: cover;
       display: block;
     }
-    .body {
-      padding: 12px;
+    .fallback-cover {
+      width: 100%;
+      height: 100%;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-    .tag {
-      align-self: flex-start;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--tag-bg);
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .name {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .desc {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .price-row {
-      margin-top: auto;
-      padding-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .price {
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .btn {
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 11px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: transform 0.25s ease;
-      z-index: 30;
-      white-space: nowrap;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand-row">
-      <div class="brand">طِراز</div>
-      <div class="sub">متجر كرة القدم</div>
-    </div>
-    <div class="controls">
-      <input id="search" type="search" placeholder="ابحث عن طقم، كرة، حذاء، أو قفازات..." />
-      <div class="cats" id="cats"></div>
-    </div>
-  </header>
-
-  <main class="grid" id="grid"></main>
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const CATEGORIES = ["الكل", "أطقم", "كرات", "أحذية", "معدات"];
-
-    const ITEMS = [
-      { id: 1, name: "طقم مباراة أساسي", cat: "أطقم", price: "290 ر.س", desc: "خامة خفيفة قابلة للتهوية للمباريات", img: "./assets/kit-home.jpg" },
-      { id: 2, name: "طقم تدريب احترافي", cat: "أطقم", price: "240 ر.س", desc: "قصة رياضية مريحة للتمارين اليومية", img: "./assets/kit-training.jpg" },
-      { id: 3, name: "كرة قدم مباريات مقاس 5", cat: "كرات", price: "185 ر.س", desc: "ثبات عالٍ في المسار وملمس متوازن", img: "./assets/ball-match.jpg" },
-      { id: 4, name: "كرة تدريب عشب صناعي", cat: "كرات", price: "120 ر.س", desc: "مقاومة ممتازة للاحتكاك المستمر", img: "./assets/ball-turf.jpg" },
-      { id: 5, name: "حذاء مسامير عشب طبيعي", cat: "أحذية", price: "420 ر.س", desc: "ثبات سريع وتحكم دقيق بالكرة", img: "./assets/boots-fg.jpg" },
-      { id: 6, name: "حذاء صالات / ترتان", cat: "أحذية", price: "260 ر.س", desc: "نعل مطاطي مانع للانزلاق", img: "./assets/boots-tf.jpg" },
-      { id: 7, name: "قفازات حارس مرمى", cat: "معدات", price: "210 ر.س", desc: "قبضة قوية وحماية للأصابع", img: "./assets/gloves-gk.jpg" },
-      { id: 8, name: "شنطة معدات وملعب", cat: "معدات", price: "165 ر.س", desc: "قسم منفصل للحذاء والكرة", img: "./assets/bag-team.jpg" }
-    ];
-
-    let activeCat = "الكل";
-    const catsEl = document.getElementById("cats");
-    const gridEl = document.getElementById("grid");
-    const searchEl = document.getElementById("search");
-    const toastEl = document.getElementById("toast");
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => toastEl.classList.remove("show"), 1800);
-    }
-
-    function renderCats() {
-      catsEl.innerHTML = CATEGORIES.map(c =>
-        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
-      ).join("");
-      catsEl.querySelectorAll(".cat-btn").forEach(btn => {
-        btn.onclick = () => {
-          activeCat = btn.dataset.cat;
-          renderCats();
-          renderGrid();
-        };
-      });
-    }
-
-    function renderGrid() {
-      const q = searchEl.value.trim().toLowerCase();
-      const list = ITEMS.filter(it => {
-        const matchCat = activeCat === "الكل" || it.cat === activeCat;
-        const matchQ = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-      gridEl.innerHTML = list.map(it => `
-        <article class="card">
-          <div class="visual">
-            <img src="${it.img}" alt="${it.name}" loading="lazy"
-                 onerror="this.replaceWith(Object.assign(document.createElement('div'), {textContent:'ارفع صورة في assets/', style:'height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666;padding:12px;text-align:center;'}));" />
-          </div>
-          <div class="body">
-            <span class="tag">${it.cat}</span>
-            <div class="name">${it.name}</div>
-            <div class="desc">${it.desc}</div>
-            <div class="price-row">
-              <span class="price">${it.price}</span>
-              <button class="btn" onclick="showToast('تم تحديد: ${it.name}')">اختيار</button>
-            </div>
-          </div>
-        </article>
-      `).join("") || `<p style="grid-column:1/-1;text-align:center;color:#666;">لا توجد منتجات مطابقة.</p>`;
-    }
-
-    searchEl.addEventListener("input", renderGrid);
-    renderCats();
-    renderGrid();
-  </script>
-</body>
-</html>
+      flex
